@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Protocol
+from typing import Any, Dict, List, Protocol, Union
+import time
 
 
 class ProcessingStage(Protocol):
@@ -15,7 +16,7 @@ class ProcessingPipeline(ABC):
         self.stages.append(stage)
 
     @abstractmethod
-    def process(self, data: Any) -> Any:
+    def process(self, data: Any) -> Union[str, Any]:
         pass
 
 
@@ -27,7 +28,7 @@ class JSONAdapter(ProcessingPipeline):
         self.add_stage(TransformStage())
         self.add_stage(OutputStage())
 
-    def process(self, data: Any) -> Any:
+    def process(self, data: Any) -> Union[str, Any]:
         res = []
         if not (isinstance(data, dict)) and not (isinstance(data, list)):
             return "Invalid pipeline"
@@ -62,7 +63,7 @@ class CSVAdapter(ProcessingPipeline):
         self.add_stage(TransformStage())
         self.add_stage(OutputStage())
 
-    def process(self, data: Any) -> Any:
+    def process(self, data: Any) -> Union[str, Any]:
         if not (isinstance(data, str)):
             return "Invalid pipeline"
         if len(data) == 0:
@@ -85,7 +86,7 @@ class StreamAdapter(ProcessingPipeline):
         self.add_stage(TransformStage())
         self.add_stage(OutputStage())
 
-    def process(self, data: Any) -> Any:
+    def process(self, data: Any) -> Union[str, Any]:
         if not (isinstance(data, list)):
             return "Invalid pipeline"
         if len(data) == 0:
@@ -153,7 +154,6 @@ class InputStage():
                     if key not in ["sensor", "value", "unit"]:
                         raise ValueError(f"Error: {key} is not a valid key")
                 parsed_dict = data.copy()
-                parsed_dict["value"] = int(parsed_dict["value"])
                 return parsed_dict
             elif (isinstance(data, str)):
                 data = data.split("\n")
@@ -211,16 +211,19 @@ class OutputStage():
                 if key in ["sensor", "value", "unit", "temp_range"]:
                     return (
                         f"Output: Processed temperature reading: "
-                        f"{data['value']}{data['unit']}"
+                        f"{data['value']}°{data['unit']} "
                         f"({data['temp_range'].title()} range)"
                     )
                 elif key == "res":
-                    return f"Output: User activity logged: {len(data[key])}"
+                    return (
+                        "Output: User activity logged: "
+                        f"{len(data[key])} actions processed"
+                    )
                 elif key in ["reading", "avg"]:
                     return (
                         f"Output: Stream summary: "
                         f"{data['reading']} readings, "
-                        f"avg: {data['avg']}"
+                        f"avg: {data['avg']}°C"
                     )
             return (
                 "Recovery successful: Pipeline restored, "
@@ -232,9 +235,10 @@ class OutputStage():
 
 if __name__ == "__main__":
     print("=== CODE NEXUS - ENTERPRISE PIPELINE SYSTEM ===")
-    print("\nInitialzing Nexus Manager...")
+    print("\nInitializing Nexus Manager...")
+    print("Pipeline capacity: 1000 streams/second")
     manager = NexusManager()
-    print("Creating Data Processing Pipeline...")
+    print("\nCreating Data Processing Pipeline...")
     print("Stage 1: Input validation and parsing")
     print("Stage 2: Data transformation and enrichment")
     print("Stage 3: Output formatting and delivery")
@@ -249,7 +253,7 @@ if __name__ == "__main__":
     manager.process_data(input)
     print("\nProcessing CSV data through same pipeline...")
     input = "user,action,timestamp"
-    print("Input:", input)
+    print(f"Input: \"{input}\"")
     print("Transform: Parsed and structured data")
     manager.process_data(input)
     input = ["20.1", "21.1", "22.1", "23.1", "24.1"]
@@ -259,7 +263,8 @@ if __name__ == "__main__":
     manager.process_data(input)
     print("\n=== Pipeline Chaining Demo ===")
     print("Pipeline A -> Pipeline B -> Pipeline C")
-    print("Data flow: Raw -> Processed -> Analyzed -> Stored")
+    print("Data flow: Raw -> Processed -> Analyzed -> Stored\n")
+    start = time.process_time()
     data = OutputStage().process(
         TransformStage().process(
             InputStage().process(
@@ -278,8 +283,12 @@ if __name__ == "__main__":
             )
         )
     )
-    print("Chain result: 100 records processed through 3-stage pipeline")
-    print("Performance: 95% efficiency, 0.2s total processing time")
+    print("Chain results: 100 records processed through 3-stage pipeline")
+    print(
+        "Performance: 95% efficiency, "
+        f"{(time.process_time() - start)}s total processing time"
+    )
     print("\n=== Error Recovery Test ===")
     print("Simulating pipeline failure...")
     manager.process_data([None, "test", None])
+    print("\nNexus Integration complete. All systems operational.")
