@@ -55,7 +55,7 @@ class LogProcessor(DataProcessor):
         if words[0] == "ERROR:":
             return f"[ALERT] ERROR level detected: {' '.join(words[1:])}"
         else:
-            return f"[INFO] INFO level detected: {' '.join(words[1:])}"
+            return f"[INFO] INFO level detected: {' '.join(words[0:])}"
 
     def validate(self, data: Any) -> str:
         if isinstance(data, str):
@@ -93,7 +93,7 @@ if __name__ == "__main__":
         print(e)
     print("\nInitializing Log Processor...")
     log = "ERROR: Connection timeout"
-    print("Processing data:", log)
+    print(f"Processing data: \"{log}\"")
     try:
         if ("verified" in LogProcessor().validate(log)):
             print("Validation:", LogProcessor().validate(log))
@@ -104,7 +104,7 @@ if __name__ == "__main__":
         print(e)
     print("\n=== Polymorphic Processing Demo ===")
     print("Processing multiple data types through same interface...")
-    i = 0
+    i = 1
     data: dict[DataProcessor, Any] = {
         NumericProcessor(): [2, 2, 2],
         TextProcessor(): "phrase avc12",
@@ -113,4 +113,4 @@ if __name__ == "__main__":
     for processor in data:
         print(f"Result {i}: {processor.process(data[processor])}")
         i += 1
-    print("Foundation system online. Nexus ready for advenced streams.")
+    print("\nFoundation system online. Nexus ready for advenced streams.")
