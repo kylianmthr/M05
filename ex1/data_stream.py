@@ -13,9 +13,8 @@ class DataStream(ABC):
             return data_batch
         return [data for data in data_batch if criteria in data]
 
-    @abstractmethod
     def get_stats(self) -> Dict[str, Union[str, int, float]]:
-        pass
+        return {"data_len": len(data_batch)}
 
 
 class SensorStream(DataStream):
@@ -34,7 +33,7 @@ class SensorStream(DataStream):
             avg = self.avg_temp
             return (
                 f"Sensor analysis: {nb} readings processed, "
-                f"avg temp: {avg:.1f}"
+                f"avg temp: {avg:.1f}°C"
             )
         except Exception as e:
             raise ValueError("Error:", e)
@@ -70,7 +69,7 @@ class TransactionStream(DataStream):
             nf = self.net_flow
             return (
                     f"Transaction analysis: {nbr} "
-                    f"operations, net flow: {sign}{nf}"
+                    f"operations, net flow: {sign}{nf} units"
             )
         except Exception as e:
             raise ValueError("Error:", e)
@@ -152,25 +151,35 @@ class StreamProcessor():
 if __name__ == "__main__":
     print("=== CODE NEXUS - POLYMORPHIC STREAM SYSTEM ===\n")
     print("Initializing Sensor Stream...")
-    sens_stream = SensorStream("SENSOR_001")
-    print(f"Stream ID: {sens_stream.stream_id}, Type: Environemental Data")
-    data_batch = ["temp:22.5", "humidity:65", "pressure:1013"]
-    print("Processing sensor batch:", data_batch)
-    print(sens_stream.process_batch(data_batch))
-
-    print("\nInitializing Transaction Stream...")
-    trans_stream = TransactionStream("TRANS_001")
-    print(f"Stream ID: {trans_stream.stream_id}, Type: Financial Data")
-    data_batch = ["buy:100", "sell:150", "buy:75"]
-    print("Processing transaction batch:", data_batch)
-    print(trans_stream.process_batch(data_batch))
-
-    print("\nInitializing Event Stream...")
-    event_stream = EventStream("EVENT_001")
-    print(f"Stream ID: {event_stream.stream_id}, Type: System Events")
-    data_batch = ["login", "error", "logout"]
-    print("Processing event batch:", data_batch)
-    print(event_stream.process_batch(data_batch))
+    try:
+        sens_stream = SensorStream("SENSOR_001")
+        print(f"Stream ID: {sens_stream.stream_id}, Type: Environmental Data")
+        data_batch = ["temp:22.5", "humidity:65", "pressure:1013"]
+        print(
+            "Processing sensor batch: [temp:22.5, humidity:65, pressure:1013]"
+        )
+        print(sens_stream.process_batch(data_batch))
+    except Exception as e:
+        print(e)
+    try:
+        print("\nInitializing Transaction Stream...")
+        trans_stream = TransactionStream("TRANS_001")
+        print(f"Stream ID: {trans_stream.stream_id}, Type: Financial Data")
+        data_batch = ["buy:100", "sell:150", "buy:75"]
+        print(
+            "Processing transaction batch: [buy:100, sell:150, buy:75]")
+        print(trans_stream.process_batch(data_batch))
+    except Exception as e:
+        print(e)
+    try:
+        print("\nInitializing Event Stream...")
+        event_stream = EventStream("EVENT_001")
+        print(f"Stream ID: {event_stream.stream_id}, Type: System Events")
+        data_batch = ["login", "error", "logout"]
+        print("Processing event batch: [login, error, logout]")
+        print(event_stream.process_batch(data_batch))
+    except Exception as e:
+        print(e)
 
     print("\n=== Polymorphic Stream Processing ===")
     print("Processing mixed stream types through unified interface...")
@@ -180,16 +189,21 @@ if __name__ == "__main__":
                   ],
                   EventStream("EVENT_001"): ["error", "login", "logout"]}
     print("\nBatch 1 Results:")
-    results = StreamProcessor().process_batch(data_batch)
-    for res in results:
-        formated_output = res.replace("analysis", "data").split(",")[0]
-        print("-", formated_output,
-              "processed" if not ("processed" in formated_output) else "")
-    print("\nStream filtering active: High-priority data only")
-    results = StreamProcessor().filter_data(data_batch, ["15", ">1000"])
-    print(
-        f"Filtered results: {len(results['SensorStream'])} "
-        "critical sensor alerts, "
-        f"{len(results['TransactionStream'])} large transaction"
-    )
-    print("All streams processed successfully. Nexus throughput optimal.")
+    try:
+        results = StreamProcessor().process_batch(data_batch)
+        for res in results:
+            formated_output = res.replace("analysis", "data").split(",")[0]
+            print(
+                "-", formated_output,
+                "processed" if not ("processed" in formated_output) else ""
+            )
+        print("\nStream filtering active: High-priority data only")
+        results = StreamProcessor().filter_data(data_batch, ["15", ">1000"])
+        print(
+            f"Filtered results: {len(results['SensorStream'])} "
+            "critical sensor alerts, "
+            f"{len(results['TransactionStream'])} large transaction"
+        )
+    except Exception as e:
+        print(e)
+    print("\nAll streams processed successfully. Nexus throughput optimal.")
