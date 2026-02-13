@@ -8,7 +8,7 @@ class DataProcessor(ABC):
         pass
 
     @abstractmethod
-    def validate(self, data: Any) -> str:
+    def validate(self, data: Any) -> bool:
         pass
 
     def format_output(self, result: str) -> str:
@@ -22,13 +22,13 @@ class NumericProcessor(DataProcessor):
         d_len = len(data)
         return f"Processed {d_len} numeric values, sum={summ}, avg={avg:.1f}"
 
-    def validate(self, data: Any) -> str:
+    def validate(self, data: Any) -> bool:
         if not (isinstance(data, list)):
-            return "Numeric data rejected"
+            return False
         for nbr in data:
             if not (isinstance(nbr, int)):
-                return "Numeric data rejected"
-        return "Numeric data verified"
+                return False
+        return True
 
     def format_output(self, result: str) -> str:
         return super().format_output(result)
@@ -40,10 +40,10 @@ class TextProcessor(DataProcessor):
         w = len(data.split(' '))
         return f"Processed text: {d_len} characters, {w} words"
 
-    def validate(self, data: Any) -> str:
+    def validate(self, data: Any) -> bool:
         if isinstance(data, str):
-            return "Text data verified"
-        return "Text data rejected"
+            return True
+        return False
 
     def format_output(self, result: str) -> str:
         return super().format_output(result)
@@ -57,10 +57,10 @@ class LogProcessor(DataProcessor):
         else:
             return f"[INFO] INFO level detected: {' '.join(words[0:])}"
 
-    def validate(self, data: Any) -> str:
+    def validate(self, data: Any) -> bool:
         if isinstance(data, str):
-            return "Log entry verified"
-        return "Log entry rejected"
+            return True
+        return False
 
     def format_output(self, result: str) -> str:
         return super().format_output(result)
@@ -72,8 +72,8 @@ if __name__ == "__main__":
     num = [1, 2, 3, 4, 5]
     print("Processing data:", num)
     try:
-        if ("verified" in NumericProcessor().validate(num)):
-            print("Validation:", NumericProcessor().validate(num))
+        if (NumericProcessor().validate(num)):
+            print("Validation: Numeric data verified")
             print(NumericProcessor().format_output(
                 NumericProcessor().process(num)))
         else:
@@ -84,8 +84,8 @@ if __name__ == "__main__":
     text = "Hello Nexus World"
     print(f"Processing data: \"{text}\"")
     try:
-        if ("verified" in TextProcessor().validate(text)):
-            print("Validation:", TextProcessor().validate(text))
+        if (TextProcessor().validate(text)):
+            print("Validation: Text data verified")
             print(TextProcessor().format_output(TextProcessor().process(text)))
         else:
             raise ValueError("Rejected")
@@ -95,8 +95,8 @@ if __name__ == "__main__":
     log = "ERROR: Connection timeout"
     print(f"Processing data: \"{log}\"")
     try:
-        if ("verified" in LogProcessor().validate(log)):
-            print("Validation:", LogProcessor().validate(log))
+        if (LogProcessor().validate(log)):
+            print("Validation: Log entry verified")
             print(LogProcessor().format_output(LogProcessor().process(log)))
         else:
             raise ValueError("Rejected")
